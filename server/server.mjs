@@ -107,7 +107,8 @@ const ASSETS = {
     else if (isFile(abs + '.html')) file = abs + '.html';
     if (!file) return new Response('Not Found', { status: 404 });
     const type = TYPES[extname(file)] || 'application/octet-stream';
-    const cache = type.startsWith('text/html') || file.endsWith('sw.js') ? 'no-cache' : 'public, max-age=3600';
+    // html/css/js دايماً بيتأكد من الخادم، مشان التحديثات توصل فوراً وما تعلق بكاش Cloudflare
+    const cache = /^text\/(html|css|javascript)/.test(type) ? 'no-cache' : 'public, max-age=3600';
     return new Response(await readFile(file), { headers: { 'content-type': type, 'cache-control': cache } });
   },
 };
