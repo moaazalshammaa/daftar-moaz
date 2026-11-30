@@ -1,6 +1,6 @@
 // يخلي التطبيق يشتغل بدون إنترنت بعد أول فتح.
 // غيّر رقم النسخة عند كل تحديث للملفات.
-const CACHE = 'ejad-mini-market-v12';
+const CACHE = 'ejad-mini-market-v13';
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/scanner.js', '/scanner-worker.js', '/lib/text.js',
   '/vendor/zxing-reader.js', '/vendor/zxing_reader.wasm',
