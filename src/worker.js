@@ -305,9 +305,11 @@ const cookieOf = (req, name) => (req.headers.get('cookie') ?? '').split(/;\s*/)
   .find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 const userCookie = (value, maxAge) => `${USER_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 
+// المسافات مسموحة؛ منشيل اللي عالأطراف ومنخلي المسافات المتكررة وحدة، مشان "moaz  ali" = "moaz ali"
+const normUsername = (s) => toLatin(String(s ?? '')).trim().replace(/\s+/g, ' ').toLowerCase();
 function cleanUsername(s) {
-  const u = toLatin(String(s ?? '')).trim().toLowerCase();
-  if (!/^[a-z0-9_.-]{3,30}$/.test(u)) throw new HttpError(400, 'اسم المستخدم: ٣ أحرف أو أكثر، إنجليزي وأرقام فقط');
+  const u = normUsername(s);
+  if (!/^[a-z0-9_. -]{3,30}$/.test(u)) throw new HttpError(400, 'اسم المستخدم: ٣ أحرف أو أكثر، إنجليزي وأرقام ومسافات فقط');
   return u;
 }
 const toLatin = (s) => s.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6f0);
@@ -368,7 +370,7 @@ async function userLogin(req, env) {
   const ip = req.headers.get('cf-connecting-ip') ?? 'local';
   await limited(env, `user:${ip}`);
   const b = await readBody(req);
-  const username = toLatin(String(b?.username ?? '')).trim().toLowerCase();
+  const username = normUsername(b?.username);
   const password = String(b?.password ?? '');
   const u = await env.DB.prepare('SELECT id, pass_hash, salt, active FROM users WHERE username = ?').bind(username).first();
   // نحسب الهاش حتى لو المستخدم مش موجود — ما بدنا نكشف وجوده من سرعة الرد
