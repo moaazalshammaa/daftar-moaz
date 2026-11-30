@@ -99,6 +99,21 @@ Cloudflare بيعمل سجل الـ DNS وشهادة https لحاله. ما في
 - `/admin` ← ادخل بكلمة سر المدير ← بيبينوا الموظفين والديون.
 - الموظفين بيدخلوا بنفس أسمائهم وكلمات سرهم القديمة، بس لازم يفتحوا الرابط الجديد ويسجلوا دخول من جديد (ويرجعوا يضيفوه عالشاشة الرئيسية).
 
+## التشغيل على Docker / Dokploy (بدون Cloudflare)
+
+نفس الكود بيشتغل على أي سيرفر فيه Docker: الملف `server/server.mjs` بيشغّل `src/worker.js` على Node، وبيستعمل SQLite بدل D1.
+
+1. بـ Dokploy: مشروع جديد ← **Application** ← المصدر هالـ repo (فرع `main`) ← Build Type: **Dockerfile**.
+2. **Environment**: حط `ADMIN_PASSWORD=<كلمة سر المدير>` (هي نفسها كلمة سر صفحة `/product`).
+3. **Volumes / Mounts**: Volume مسار داخل الحاوية `/data` (هون بتنحفظ القاعدة `ejad.db`، بدونه الداتا بتروح مع كل deploy).
+4. **Domains**: الدومين، والبورت `3000`، وفعّل HTTPS.
+5. **نقل البيانات (مرة وحدة)**: حط ملف التصدير (`wrangler d1 export`) باسم `seed.sql` جوّا الـ volume (`/data/seed.sql`) قبل أول تشغيل، أو بـ **Advanced ← Mounts** كـ File Mount على `/data/seed.sql`. بيُستورد تلقائياً بس إذا القاعدة فاضية، وبعدها بينهمل.
+6. Deploy. الـ migrations الجديدة بتتطبّق لحالها عند كل تشغيل.
+
+تجربة محلية: `ADMIN_PASSWORD=... DATA_DIR=./data npm start` (بدها Node 22.13 أو أحدث) أو `docker build -t ejad . && docker run -p 3000:3000 -e ADMIN_PASSWORD=... -v ejad-data:/data ejad`.
+
+نسخة احتياطية من السيرفر: انسخ `/data/ejad.db` (مثلاً `docker cp <container>:/data/ejad.db .`).
+
 ## النشر
 
 ```bash

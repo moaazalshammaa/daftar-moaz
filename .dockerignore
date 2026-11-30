@@ -1,0 +1,8 @@
+node_modules
+.wrangler
+.dev.vars
+.git
+.DS_Store
+public/vendor
+*.sql
+!migrations/*.sql
